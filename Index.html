@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoE Currency Converter by mimikoss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Cinzel', serif;
+            background: linear-gradient(135deg, #0a0c0f 0%, #1a1e25 100%);
+            min-height: 100vh;
+            color: #e4d9c6;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(165deg, #2a2e35 0%, #1a1e25 100%);
+            border: 2px solid #7a6234;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(186, 126, 58, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ba7a3a, #ffd700, #ba7a3a, transparent);
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        h1 {
+            font-size: 3em;
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ba7a3a, 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .made-by {
+            text-align: center;
+            font-size: 1.2em;
+            color: #ba7a3a;
+            font-style: italic;
+            text-shadow: 0 0 10px rgba(186, 122, 58, 0.5);
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+        }
+
+        .made-by span {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e2128 0%, #15181e 100%);
+            border: 2px solid #7a6234;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ba7a3a, #ffd700, #ba7a3a, transparent);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #7a6234;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h2 {
+            color: #ba7a3a;
+            font-size: 2em;
+            font-family: 'Cinzel', serif;
+            text-shadow: 0 0 10px rgba(186, 122, 58, 0.3);
+            margin: 0;
+        }
+        
+        .history-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .history-controls select {
+            background: #2a2e35;
+            color: #ffd700;
+            border: 1px solid #7a6234;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn-small {
+            background: linear-gradient(135deg, #7a6234 0%, #ba7a3a 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(186, 122, 58, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ba7a3a;
+            color: #ba7a3a;
+        }
+
+        .btn-outline:hover {
+            background: rgba(186, 122, 58, 0.1);
+        }
+
+        .rates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .rate-item {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #7a6234;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rate-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #ba7a3a, #ffd700);
+        }
+
+        .rate-item:hover {
+            transform: translateY(-3px);
+            border-color: #ba7a3a;
+            box-shadow: 0 5px 15px rgba(186, 122, 58, 0.2);
+        }
+
+        .currency-name {
+            font-weight: bold;
+            color: #ffd700;
+            text-transform: capitalize;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            justify-content: center;
+            background: #1a1e25;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #444;
+            margin-bottom: 5px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.8em;
+            cursor: pointer;
+            background: transparent;
+            color: #888;
+            border: none;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: #7a6234;
+            color: #fff;
+        }
+
+        .rate-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .rate-input-wrapper input {
+            background: #2a2e35;
+            border: 2px solid #7a6234;
+            border-radius: 5px;
+            padding: 8px;
+            color: #4caf50;
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 120px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .rate-input-wrapper input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .rate-input-wrapper input:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            border-color: #444;
+            color: #888;
+        }
+
+        .rate-input-wrapper span {
+            color: #ba7a3a;
+            font-weight: bold;
+            font-size: 1.1em;
+            width: 30px;
+        }
+
+        .alt-value {
+            text-align: center;
+            font-size: 0.9em;
+            color: #888;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .converter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            color: #ba7a3a;
+            font-weight: bold;
+            text-transform: capitalize;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            background: #2a2e35;
+            border: 2px solid #7a6234;
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffd700;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ba7a3a;
+            box-shadow: 0 0 15px rgba(186, 122, 58, 0.5);
+        }
+
+        .trade-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .trade-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #7a6234;
+            position: relative;
+        }
+
+        .trade-group label {
+            color: #ba7a3a;
+            font-weight: bold;
+            min-width: 80px;
+            font-size: 1.1em;
+        }
+
+        .trade-group select, .trade-group input {
+            background: #2a2e35;
+            border: 2px solid #7a6234;
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffd700;
+            font-size: 1em;
+        }
+
+        .trade-group select {
+            min-width: 140px;
+            cursor: pointer;
+        }
+
+        .trade-group input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .swap-btn {
+            background: #2a2e35;
+            border: 2px solid #7a6234;
+            color: #ffd700;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2em;
+            position: absolute;
+            left: 50%;
+            bottom: -20px;
+            transform: translateX(-50%);
+            z-index: 10;
+            transition: all 0.3s;
+        }
+
+        .swap-btn:hover {
+            background: #7a6234;
+            color: #fff;
+            transform: translateX(-50%) scale(1.1) rotate(180deg);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #7a6234 0%, #ba7a3a 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 30px;
+            width: fit-content;
+            align-self: center;
+        }
+
+        .calculate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(186, 122, 58, 0.5);
+        }
+
+        .trade-result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            animation: slideIn 0.3s ease;
+            border: 2px solid;
+        }
+
+        .trade-result.exact {
+            background: rgba(46, 125, 50, 0.2);
+            border-color: #2e7d32;
+            color: #81c784;
+        }
+
+        .trade-result.change {
+            background: rgba(186, 122, 58, 0.2);
+            border-color: #ba7a3a;
+            color: #ffd700;
+        }
+
+        .trade-result.need {
+            background: rgba(198, 40, 40, 0.2);
+            border-color: #c62828;
+            color: #ef5350;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .trade-group { flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+            .trade-group label { text-align: center; }
+            .swap-btn { position: relative; left: auto; bottom: auto; transform: none; align-self: center; margin-top: 10px; }
+            .swap-btn:hover { transform: scale(1.1) rotate(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        function App() {
+            const currencyOrder = ['mirror', 'mirror shard', 'divine', 'exalted', 'chaos'];
+            const fileInputRef = React.useRef(null);
+
+            const defaultCurrencies = {
+                mirror: 130000,
+                'mirror shard': 6500,
+                divine: 260,
+                exalted: 27,
+                chaos: 1
+            };
+
+            const [currencies, setCurrencies] = React.useState(() => {
+                const saved = localStorage.getItem('poeCurrencies');
+                return saved ? JSON.parse(saved) : defaultCurrencies;
+            });
+
+            const [history, setHistory] = React.useState(() => {
+                const savedHistory = localStorage.getItem('poeHistory');
+                return savedHistory ? JSON.parse(savedHistory) : [];
+            });
+
+            const [inputModes, setInputModes] = React.useState({
+                mirror: 'divine',
+                'mirror shard': 'divine'
+            });
+            
+            const [inputValues, setInputValues] = React.useState({
+                mirror: '',
+                'mirror shard': '',
+                divine: '',
+                exalted: '',
+                chaos: ''
+            });
+            
+            const [tradeInput, setTradeInput] = React.useState({
+                asking: { type: 'divine', amount: '' },
+                offering: { type: 'chaos', amount: '' }
+            });
+            
+            const [tradeResult, setTradeResult] = React.useState(null);
+
+            React.useEffect(() => {
+                localStorage.setItem('poeCurrencies', JSON.stringify(currencies));
+            }, [currencies]);
+
+            const saveToHistory = () => {
+                const timestamp = new Date().toLocaleString('el-GR', { 
+                    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' 
+                });
+                const newEntry = { timestamp, rates: { ...currencies } };
+                const newHistory = [newEntry, ...history].slice(0, 10);
+                
+                setHistory(newHistory);
+                localStorage.setItem('poeHistory', JSON.stringify(newHistory));
+            };
+
+            const loadFromHistory = (index) => {
+                if (index === "") return;
+                const selectedRates = history[index].rates;
+                setCurrencies(selectedRates);
+                setInputValues({ mirror: '', 'mirror shard': '', divine: '', exalted: '', chaos: '' });
+            };
+
+            // Νέα Λειτουργία: Export
+            const handleExport = () => {
+                const dataToSave = {
+                    currencies: currencies,
+                    history: history
+                };
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToSave));
+                const downloadAnchorNode = document.createElement('a');
+                downloadAnchorNode.setAttribute("href", dataStr);
+                downloadAnchorNode.setAttribute("download", "poe_backup.json");
+                document.body.appendChild(downloadAnchorNode);
+                downloadAnchorNode.click();
+                downloadAnchorNode.remove();
+            };
+
+            // Νέα Λειτουργία: Import
+            const handleImportClick = () => {
+                fileInputRef.current.click();
+            };
+
+            const handleFileImport = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsedData = JSON.parse(e.target.result);
+                        if (parsedData.currencies) {
+                            setCurrencies(parsedData.currencies);
+                            localStorage.setItem('poeCurrencies', JSON.stringify(parsedData.currencies));
+                        }
+                        if (parsedData.history) {
+                            setHistory(parsedData.history);
+                            localStorage.setItem('poeHistory', JSON.stringify(parsedData.history));
+                        }
+                        alert('Τα δεδομένα φορτώθηκαν επιτυχώς!');
+                    } catch (err) {
+                        alert('Το αρχείο που επιλέξατε δεν είναι σωστό backup (JSON format).');
+                    }
+                };
+                reader.readAsText(file);
+                // Μηδενίζουμε το input για να μπορεί να ξαναδιαβάσει το ίδιο αρχείο αν χρειαστεί
+                event.target.value = null; 
+            };
+
+            const handleRateUpdate = (currency, newValue) => {
+                const val = parseFloat(newValue);
+                if (isNaN(val)) {
+                    setCurrencies(prev => ({ ...prev, [currency]: 0 }));
+                    return;
+                }
+
+                if (inputModes[currency] === 'divine') {
+                    setCurrencies(prev => ({
+                        ...prev,
+                        [currency]: val * prev.divine
+                    }));
+                } else {
+                    setCurrencies(prev => ({
+                        ...prev,
+                        [currency]: val
+                    }));
+                }
+            };
+
+            const getDisplayRate = (currency) => {
+                if (currency === 'chaos') return 1;
+                
+                if (inputModes[currency] === 'divine') {
+                    const divValue = currencies[currency] / currencies.divine;
+                    return divValue % 1 === 0 ? divValue : parseFloat(divValue.toFixed(2));
+                }
+                return currencies[currency];
+            };
+
+            const handleInputChange = (currency, value) => {
+                setInputValues(prev => ({ ...prev, [currency]: value }));
+                
+                if (value && !isNaN(value) && value !== '') {
+                    const numValue = parseFloat(value);
+                    const newValues = {};
+                    
+                    Object.keys(currencies).forEach(key => {
+                        if (key === currency) {
+                            newValues[key] = value;
+                        } else if (currencies[key] > 0) {
+                            const chaosValue = numValue * currencies[currency];
+                            newValues[key] = (chaosValue / currencies[key]).toFixed(2);
+                        }
+                    });
+                    
+                    setInputValues(prev => ({ ...prev, ...newValues }));
+                } else if (value === '') {
+                    clearConverter();
+                }
+            };
+
+            const clearConverter = () => {
+                const empty = {};
+                currencyOrder.forEach(k => empty[k] = '');
+                setInputValues(empty);
+            };
+
+            const swapTrade = () => {
+                setTradeInput(prev => ({
+                    asking: prev.offering,
+                    offering: prev.asking
+                }));
+            };
+
+            const calculateTrade = () => {
+                if (!tradeInput.asking.amount || !tradeInput.offering.amount) return;
+                
+                const askingAmount = parseFloat(tradeInput.asking.amount);
+                const offeringAmount = parseFloat(tradeInput.offering.amount);
+                
+                if (isNaN(askingAmount) || isNaN(offeringAmount)) return;
+                
+                const askingChaos = askingAmount * currencies[tradeInput.asking.type];
+                const offeringChaos = offeringAmount * currencies[tradeInput.offering.type];
+                const diff = offeringChaos - askingChaos;
+                
+                if (Math.abs(diff) < 0.01) {
+                    setTradeResult({ type: 'exact', message: '✨ Ακριβώς η σωστή τιμή! ✨' });
+                } else if (diff > 0) {
+                    const change = calculateOptimalChange(diff);
+                    setTradeResult({ 
+                        type: 'change', 
+                        message: `💰 Πρέπει να δώσεις ρέστα: ${formatChange(change)}`
+                    });
+                } else {
+                    const needed = -diff;
+                    setTradeResult({ 
+                        type: 'need', 
+                        message: `⚠️ Πρέπει να σου δώσει επιπλέον: ${needed.toLocaleString('en-US', {maximumFractionDigits: 2})} chaos`,
+                        needed
+                    });
+                }
+            };
+
+            const calculateOptimalChange = (chaosAmount) => {
+                const change = {};
+                let remaining = chaosAmount;
+                
+                for (const type of currencyOrder) {
+                    if (type === 'chaos') {
+                        change[type] = Math.floor(remaining * 100) / 100;
+                        break;
+                    }
+                    
+                    const rate = currencies[type];
+                    if (rate > 0 && remaining >= rate) {
+                        const amount = Math.floor(remaining / rate);
+                        if (amount > 0) {
+                            change[type] = amount;
+                            remaining -= amount * rate;
+                        }
+                    }
+                }
+                
+                return change;
+            };
+
+            const formatChange = (change) => {
+                return Object.entries(change)
+                    .filter(([_, amount]) => amount > 0)
+                    .map(([type, amount]) => `${amount.toLocaleString('en-US')} ${type}`)
+                    .join(', ');
+            };
+
+            return (
+                <div className="app">
+                    <header className="header">
+                        <h1>PATH OF EXILE</h1>
+                        <div className="made-by">
+                            made by <span>mimikoss</span> ⚔️
+                        </div>
+                    </header>
+
+                    <div className="card">
+                        <div className="card-header-flex">
+                            <h2>Επεξεργασία Τιμών</h2>
+                            <div className="history-controls">
+                                <select onChange={(e) => loadFromHistory(e.target.value)} defaultValue="">
+                                    <option value="" disabled>Φόρτωση από Ιστορικό...</option>
+                                    {history.map((entry, index) => (
+                                        <option key={index} value={index}>
+                                            {entry.timestamp} | Div: {entry.rates.divine}c, Mir: {(entry.rates.mirror / entry.rates.divine).toFixed(0)}d
+                                        </option>
+                                    ))}
+                                </select>
+                                <button className="btn-small" onClick={saveToHistory}>
+                                    💾 Αποθήκευση
+                                </button>
+                                
+                                {/* Κρυφό input για το ανέβασμα του αρχείου */}
+                                <input 
+                                    type="file" 
+                                    accept=".json" 
+                                    style={{ display: 'none' }} 
+                                    ref={fileInputRef} 
+                                    onChange={handleFileImport} 
+                                />
+                                <button className="btn-small btn-outline" onClick={handleExport} title="Εξαγωγή δεδομένων (Backup)">
+                                    📤 Export
+                                </button>
+                                <button className="btn-small btn-outline" onClick={handleImportClick} title="Εισαγωγή δεδομένων (Restore)">
+                                    📥 Import
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="rates-grid">
+                            {currencyOrder.map((currency) => (
+                                <div key={currency} className="rate-item">
+                                    <span className="currency-name">{currency}</span>
+                                    
+                                    {(currency === 'mirror' || currency === 'mirror shard') && (
+                                        <div className="toggle-group">
+                                            <button 
+                                                className={`toggle-btn ${inputModes[currency] === 'chaos' ? 'active' : ''}`}
+                                                onClick={() => setInputModes({...inputModes, [currency]: 'chaos'})}
+                                            >
+                                                Chaos
+                                            </button>
+                                            <button 
+                                                className={`toggle-btn ${inputModes[currency] === 'divine' ? 'active' : ''}`}
+                                                onClick={() => setInputModes({...inputModes, [currency]: 'divine'})}
+                                            >
+                                                Divine
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    <div className="rate-input-wrapper">
+                                        <input
+                                            type="number"
+                                            value={currency === 'chaos' ? 1 : getDisplayRate(currency)}
+                                            onChange={(e) => handleRateUpdate(currency, e.target.value)}
+                                            disabled={currency === 'chaos'}
+                                            min="0"
+                                            step="0.01"
+                                        />
+                                        <span>{inputModes[currency] === 'divine' ? 'd' : 'c'}</span>
+                                    </div>
+                                    
+                                    {(currency === 'mirror' || currency === 'mirror shard') && (
+                                        <div className="alt-value">
+                                            {inputModes[currency] === 'divine' 
+                                                ? `≈ ${currencies[currency].toLocaleString('en-US', {maximumFractionDigits: 0})} chaos`
+                                                : `≈ ${(currencies[currency] / currencies.divine).toFixed(2)} divines`
+                                            }
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="card-header-flex">
+                            <h2>🔄 Μετατροπέας Νομισμάτων</h2>
+                            <button className="btn-small" onClick={clearConverter}>🧹 Καθαρισμός</button>
+                        </div>
+                        <div className="converter-grid">
+                            {currencyOrder.map(currency => (
+                                <div key={currency} className="input-group">
+                                    <label>{currency}:</label>
+                                    <input
+                                        type="number"
+                                        value={inputValues[currency]}
+                                        onChange={(e) => handleInputChange(currency, e.target.value)}
+                                        placeholder={`Εισάγετε ποσότητα`}
+                                        step="0.01"
+                                        min="0"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <h2>🤝 Βοηθός Συναλλαγών</h2>
+                        <div className="trade-inputs">
+                            <div className="trade-group">
+                                <label>ΖΗΤΑΩ:</label>
+                                <select 
+                                    value={tradeInput.asking.type}
+                                    onChange={(e) => setTradeInput(prev => ({
+                                        ...prev,
+                                        asking: { ...prev.asking, type: e.target.value }
+                                    }))}
+                                >
+                                    {currencyOrder.map(currency => (
+                                        <option key={currency} value={currency}>{currency}</option>
+                                    ))}
+                                </select>
+                                <input
+                                    type="number"
+                                    value={tradeInput.asking.amount}
+                                    onChange={(e) => setTradeInput(prev => ({
+                                        ...prev,
+                                        asking: { ...prev.asking, amount: e.target.value }
+                                    }))}
+                                    placeholder="Ποσότητα"
+                                    step="0.01"
+                                    min="0"
+                                />
+                                
+                                <div className="swap-btn" onClick={swapTrade} title="Αντιμετάθεση">🔁</div>
+                            </div>
+
+                            <div className="trade-group" style={{ marginTop: '15px' }}>
+                                <label>ΜΟΥ ΔΙΝΕΙ:</label>
+                                <select 
+                                    value={tradeInput.offering.type}
+                                    onChange={(e) => setTradeInput(prev => ({
+                                        ...prev,
+                                        offering: { ...prev.offering, type: e.target.value }
+                                    }))}
+                                >
+                                    {currencyOrder.map(currency => (
+                                        <option key={currency} value={currency}>{currency}</option>
+                                    ))}
+                                </select>
+                                <input
+                                    type="number"
+                                    value={tradeInput.offering.amount}
+                                    onChange={(e) => setTradeInput(prev => ({
+                                        ...prev,
+                                        offering: { ...prev.offering, amount: e.target.value }
+                                    }))}
+                                    placeholder="Ποσότητα"
+                                    step="0.01"
+                                    min="0"
+                                />
+                            </div>
+
+                            <button className="calculate-btn" onClick={calculateTrade}>
+                                ΥΠΟΛΟΓΙΣΜΟΣ
+                            </button>
+                        </div>
+
+                        {tradeResult && (
+                            <div className={`trade-result ${tradeResult.type}`}>
+                                {tradeResult.message}
+                                {tradeResult.type === 'need' && tradeResult.needed && (
+                                    <div style={{ marginTop: '10px' }}>
+                                        <small>Ισοδύναμα (περίπου):</small>
+                                        {currencyOrder.map(type => {
+                                            if (type !== 'chaos' && currencies[type] > 0) {
+                                                const amount = tradeResult.needed / currencies[type];
+                                                if (amount > 0.01) {
+                                                    return (
+                                                        <div key={type}>
+                                                            {amount.toLocaleString('en-US', {maximumFractionDigits: 2})} {type}
+                                                        </div>
+                                                    );
+                                                }
+                                            }
+                                            return null;
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
